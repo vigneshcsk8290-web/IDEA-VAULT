@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Idea Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #060712;
+      --s1: rgba(17, 20, 37, 0.88);
+      --s2: rgba(25, 30, 55, 0.82);
+      --s3: rgba(36, 44, 77, 0.9);
+      --border: rgba(73, 122, 173, 0.34);
+      --border2: rgba(94, 180, 255, 0.5);
+      --accent: #66b3ff;
+      --accent2: #2f8fff;
+      --green: #39d3b0;
+      --red: #f67586;
+      --amber: #f4c46f;
+      --text: #eff2ff;
+      --muted: #8b95bf;
+      --muted2: #667099;
+      --r: 14px;
+      --fh: 'Clash Display', sans-serif;
+      --fb: 'Cabinet Grotesk', sans-serif;
+    }
+
+    html {
+      font-size: 16px
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 12%, rgba(49, 120, 212, 0.28), transparent 30%),
+        radial-gradient(circle at 82% 14%, rgba(80, 173, 255, 0.23), transparent 32%),
+        linear-gradient(180deg, #04070f 0%, #070c17 42%, #03060d 100%);
+      color: var(--text);
+      font-family: var(--fb);
+      min-height: 100vh;
+      overflow-x: hidden
+    }
+
+    .cinematic-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: -8%;
+      background-repeat: no-repeat;
+      background-position: center;
+      will-change: transform;
+      transition: transform .18s ease-out;
+    }
+
+    .bg-layer.clapboard {
+      background-image: url('assets/cinematic-clapboard.svg');
+      background-size: min(78vw, 980px);
+      opacity: .34;
+      filter: invert(1) sepia(12%) saturate(3400%) hue-rotate(202deg) drop-shadow(0 20px 34px rgba(0, 0, 0, .45));
+      mix-blend-mode: normal;
+    }
+
+    .bg-layer.glow {
+      background:
+        radial-gradient(circle at 30% 25%, rgba(57, 131, 228, 0.27), transparent 38%),
+        radial-gradient(circle at 72% 38%, rgba(96, 165, 250, 0.23), transparent 40%);
+      opacity: .8;
+    }
+
+    .bg-layer.grain {
+      inset: 0;
+      opacity: .08;
+      background-image: radial-gradient(rgba(255, 255, 255, .6) .4px, transparent .5px);
+      background-size: 3px 3px;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 12, 25, 0.8);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav-logo {
+      font-family: var(--fh);
+      font-size: .95rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      display: flex;
+      align-items: center;
+      gap: .6rem
+    }
+
+    .brand-logo-img {
+      width: 36px;
+      max-width: 36px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 6px 20px rgba(0, 0, 0, .35));
+      border-radius: 9px;
+    }
+
+    .brand-text {
+      color: #e7eafd;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 2s ease-in-out infinite
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .2
+      }
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: .25rem;
+      background: var(--s1);
+      border: 1px solid var(--border);
+      padding: .3rem;
+      border-radius: 10px
+    }
+
+    .nav-tab {
+      font-family: var(--fb);
+      font-size: .8rem;
+      font-weight: 500;
+      padding: .35rem .85rem;
+      border-radius: 7px;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      background: transparent;
+      transition: all .18s;
+      display: flex;
+      align-items: center;
+      gap: .4rem
+    }
+
+    .nav-tab svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0
+    }
+
+    .nav-tab.active {
+      background: var(--s3);
+      color: var(--text);
+      border: 1px solid var(--border2)
+    }
+
+    .nav-tab:hover:not(.active) {
+      color: var(--text)
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .count-badge {
+      font-size: .72rem;
+      color: var(--muted);
+      background: var(--s1);
+      border: 1px solid var(--border);
+      padding: .2rem .6rem;
+      border-radius: 20px
+    }
+
+    .ai-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      background: linear-gradient(135deg, #153457, #0d1e38);
+      border: 1px solid #2f6cb2;
+      color: #c2e3ff;
+      font-family: var(--fb);
+      font-size: .78rem;
+      font-weight: 500;
+      padding: .35rem .85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .18s
+    }
+
+    .ai-toggle-btn:hover {
+      border-color: #60a5fa;
+      color: var(--accent)
+    }
+
+    .ai-toggle-btn svg {
+      width: 14px;
+      height: 14px
+    }
+
+    .ai-toggle-btn img {
+      width: 14px;
+      height: 14px;
+      opacity: .95;
+    }
+
+    /* PAGES */
+    .page {
+      display: none;
+      animation: fadeUp .25s ease
+    }
+
+    .page.active {
+      display: block
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 6rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── TEXT PAGE ── */
+    .input-block {
+      background: linear-gradient(145deg, rgba(20, 24, 46, 0.9), rgba(12, 15, 31, 0.88));
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.5rem;
+      margin-bottom: 2.5rem;
+      transition: border-color .2s;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, .36);
+    }
+
+    .floating-assistant-tag {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.8rem;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: .42rem;
+      background: linear-gradient(135deg, rgba(34, 113, 214, .24), rgba(96, 165, 250, .2));
+      border: 1px solid rgba(129, 187, 255, .55);
+      color: #e6e9ff;
+      font-family: var(--fb);
+      font-size: .72rem;
+      letter-spacing: .03em;
+      padding: .32rem .65rem;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
+      backdrop-filter: blur(8px);
+      animation: tagFloat 2.8s ease-in-out infinite;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform .18s ease, border-color .2s ease;
+    }
+
+    .floating-assistant-tag:hover {
+      transform: translateY(-2px);
+      border-color: rgba(122, 197, 255, 0.75);
+    }
+
+    .floating-assistant-tag img {
+      width: 16px;
+      height: 16px;
+      opacity: .9;
+    }
+
+    @keyframes tagFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .input-block:focus-within {
+      border-color: var(--accent)
+    }
+
+    .idea-title-in {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--fh);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text);
+      width: 100%;
+      letter-spacing: -.02em
+    }
+
+    .idea-title-in::placeholder {
+      color: var(--muted2)
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: .75rem 0
+    }
+
+    .idea-body-in {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--fb);
+      font-size: .9rem;
+      color: var(--text);
+      width: 100%;
+      resize: none;
+      line-height: 1.75;
+      min-height: 100px
+    }
+
+    .idea-body-in::placeholder {
+      color: var(--muted2)
+    }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem;
+      padding-top: .75rem;
+      border-top: 1px solid var(--border);
+      margin-top: .5rem
+    }
+
+    .tag-pick {
+      display: flex;
+      align-items: center;
+      gap: .5rem
+    }
+
+    .tp-label {
+      font-size: .7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em
+    }
+
+    .tags-row {
+      display: flex;
+      gap: .3rem;
+      flex-wrap: wrap
+    }
+
+    .tpill {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--fh);
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .03em;
+      text-transform: capitalize;
+      padding: .2rem .55rem;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .tpill:hover {
+      color: var(--text);
+      border-color: var(--border2)
+    }
+
+    .tpill.on[data-t="idea"] {
+      background: rgba(96, 165, 250, .1);
+      border-color: #60a5fa;
+      color: #60a5fa
+    }
+
+    .tpill.on[data-t="story"] {
+      background: rgba(56, 189, 248, .1);
+      border-color: #38bdf8;
+      color: #38bdf8
+    }
+
+    .tpill.on[data-t="poem"] {
+      background: rgba(251, 191, 36, .1);
+      border-color: #fbbf24;
+      color: #fbbf24
+    }
+
+    .tpill.on[data-t="thought"] {
+      background: rgba(52, 211, 153, .1);
+      border-color: #34d399;
+      color: #34d399
+    }
+
+    .save-btn {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      background: var(--accent);
+      color: #040711;
+      border: none;
+      padding: .5rem 1.1rem;
+      border-radius: 8px;
+      font-family: var(--fh);
+      font-weight: 600;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: all .15s;
+      letter-spacing: .01em
+    }
+
+    .save-btn:hover {
+      background: #93c5fd;
+      transform: translateY(-1px)
+    }
+
+    .save-btn:active {
+      transform: translateY(0)
+    }
+
+    .save-btn svg {
+      width: 14px;
+      height: 14px
+    }
+
+    /* SECTION HEADER */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem;
+      margin-bottom: 1.1rem
+    }
+
+    .sec-title {
+      font-family: var(--fh);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -.01em
+    }
+
+    .filters {
+      display: flex;
+      gap: .25rem;
+      flex-wrap: wrap
+    }
+
+    .fpill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--fh);
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .03em;
+      text-transform: capitalize;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .fpill:hover {
+      color: var(--text);
+      border-color: var(--border2)
+    }
+
+    .fpill.on {
+      background: var(--s3);
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    .tpill[data-t="story"],
+    .fpill[data-f="story"],
+    .itag[data-t="story"] {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      letter-spacing: .02em;
+    }
+
+    .tpill[data-t="poem"],
+    .fpill[data-f="poem"],
+    .itag[data-t="poem"] {
+      font-family: "Palatino Linotype", "Book Antiqua", serif;
+      font-style: italic;
+      letter-spacing: .04em;
+    }
+
+    .tpill[data-t="idea"],
+    .fpill[data-f="idea"],
+    .itag[data-t="idea"] {
+      letter-spacing: .06em;
+    }
+
+    .tpill[data-t="thought"],
+    .fpill[data-f="thought"],
+    .itag[data-t="thought"] {
+      font-family: var(--fb);
+      font-weight: 500;
+      letter-spacing: .05em;
+    }
+
+    /* IDEA CARDS */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: .8rem
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      font-size: .85rem;
+      line-height: 1.9;
+      border: 1px dashed var(--border);
+      border-radius: var(--r)
+    }
+
+    .icard {
+      background: linear-gradient(145deg, rgba(21, 26, 49, 0.88), rgba(13, 16, 31, 0.85));
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      animation: fadeUp .22s ease;
+      transition: border-color .18s
+    }
+
+    .icard:hover {
+      border-color: var(--border2)
+    }
+
+    .icard-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: .5rem
+    }
+
+    .icard-title {
+      font-family: var(--fh);
+      font-size: .98rem;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      flex: 1
+    }
+
+    .icard-acts {
+      display: flex;
+      gap: .3rem;
+      opacity: 0;
+      transition: opacity .15s
+    }
+
+    .icard:hover .icard-acts {
+      opacity: 1
+    }
+
+    .act-btn {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .68rem;
+      font-family: var(--fb);
+      padding: .18rem .5rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .act-btn:hover {
+      color: var(--text);
+      border-color: var(--border2)
+    }
+
+    .act-btn.del:hover {
+      color: var(--red);
+      border-color: var(--red)
+    }
+
+    .act-btn.ai-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent)
+    }
+
+    .icard-body {
+      font-size: .84rem;
+      color: rgba(232, 234, 246, .7);
+      line-height: 1.75;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 76px;
+      overflow: hidden;
+      position: relative;
+      transition: max-height .3s ease
+    }
+
+    .icard-body.exp {
+      max-height: 600px
+    }
+
+    .icard-body:not(.exp):not(.short)::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      background: linear-gradient(transparent, var(--s1))
+    }
+
+    .icard-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: .25rem
+    }
+
+    .itag {
+      font-size: .7rem;
+      padding: .13rem .52rem;
+      border-radius: 20px;
+      border: 1px solid;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-family: var(--fh);
+      font-weight: 600;
+    }
+
+    .itag[data-t="idea"] {
+      color: #60a5fa;
+      border-color: #60a5fa;
+      background: rgba(96, 165, 250, .07)
+    }
+
+    .itag[data-t="story"] {
+      color: #38bdf8;
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, .09)
+    }
+
+    .itag[data-t="poem"] {
+      color: #fbbf24;
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, .07)
+    }
+
+    .itag[data-t="thought"] {
+      color: #34d399;
+      border-color: #34d399;
+      background: rgba(52, 211, 153, .07)
+    }
+
+    .idate {
+      font-size: .68rem;
+      color: var(--muted)
+    }
+
+    /* ── VOICE PAGE ── */
+    .voice-hero {
+      text-align: center;
+      padding: 2rem 1rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem
+    }
+
+    .voice-hero h2 {
+      font-family: var(--fh);
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      margin-bottom: .4rem
+    }
+
+    .voice-hero p {
+      color: var(--muted);
+      font-size: .88rem
+    }
+
+    .recorder-card {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 2.5rem
+    }
+
+    .rec-visualizer {
+      width: 100%;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 8px;
+      background: var(--s2);
+      overflow: hidden
+    }
+
+    .viz-bar {
+      width: 4px;
+      height: 6px;
+      background: var(--border2);
+      border-radius: 2px;
+      transition: height .08s ease
+    }
+
+    .viz-bar.active {
+      background: var(--accent)
+    }
+
+    .rec-time {
+      font-family: monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: .05em
+    }
+
+    .rec-time.recording {
+      color: var(--red)
+    }
+
+    .rec-controls {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .rec-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .18s
+    }
+
+    .rec-btn.start {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 0 0 0 rgba(248, 113, 113, .4)
+    }
+
+    .rec-btn.start:hover {
+      transform: scale(1.06)
+    }
+
+    .rec-btn.start.pulse {
+      animation: recpulse 1.2s ease-in-out infinite
+    }
+
+    @keyframes recpulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(248, 113, 113, .4)
+      }
+
+      50% {
+        box-shadow: 0 0 0 14px rgba(248, 113, 113, 0)
+      }
+    }
+
+    .rec-btn.stop {
+      background: var(--s3);
+      color: var(--text);
+      border: 1px solid var(--border2)
+    }
+
+    .rec-btn.stop:hover {
+      background: var(--border2)
+    }
+
+    .rec-btn svg {
+      width: 22px;
+      height: 22px
+    }
+
+    .rec-title-in {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--fb);
+      font-size: .88rem;
+      padding: .5rem .9rem;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 360px;
+      outline: none;
+      text-align: center
+    }
+
+    .rec-title-in::placeholder {
+      color: var(--muted2)
+    }
+
+    .rec-title-in:focus {
+      border-color: var(--accent)
+    }
+
+    .save-voice-btn {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      background: var(--green);
+      color: #03200f;
+      border: none;
+      padding: .5rem 1.2rem;
+      border-radius: 8px;
+      font-family: var(--fh);
+      font-weight: 600;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: all .15s;
+      opacity: .4;
+      pointer-events: none
+    }
+
+    .save-voice-btn.ready {
+      opacity: 1;
+      pointer-events: all
+    }
+
+    .save-voice-btn:hover {
+      filter: brightness(1.1)
+    }
+
+    .save-voice-btn svg {
+      width: 14px;
+      height: 14px
+    }
+
+    /* VOICE CARDS */
+    .vcard {
+      background: linear-gradient(145deg, rgba(21, 26, 49, 0.88), rgba(13, 16, 31, 0.85));
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      animation: fadeUp .22s ease;
+      transition: border-color .18s
+    }
+
+    .vcard:hover {
+      border-color: var(--border2)
+    }
+
+    .vcard-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: .5rem
+    }
+
+    .vcard-title {
+      font-family: var(--fh);
+      font-size: .98rem;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      flex: 1
+    }
+
+    .vcard-acts {
+      display: flex;
+      gap: .3rem;
+      opacity: 0;
+      transition: opacity .15s
+    }
+
+    .vcard:hover .vcard-acts {
+      opacity: 1
+    }
+
+    .vcard-player {
+      width: 100%
+    }
+
+    .vcard-player audio {
+      width: 100%;
+      height: 36px;
+      border-radius: 6px;
+      outline: none
+    }
+
+    .vcard-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .vcard-dur {
+      font-size: .68rem;
+      color: var(--muted)
+    }
+
+    .vrec-badge {
+      font-size: .67px;
+      padding: .13rem .52rem;
+      border-radius: 20px;
+      border: 1px solid var(--red);
+      color: var(--red);
+      background: rgba(248, 113, 113, .07);
+      font-size: .67rem;
+      text-transform: uppercase;
+      letter-spacing: .06em
+    }
+
+    /* ── AI PANEL ── */
+    .ai-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .5);
+      z-index: 98;
+      display: none;
+      backdrop-filter: blur(4px)
+    }
+
+    .ai-overlay.open {
+      display: block
+    }
+
+    .ai-panel {
+      position: fixed;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 380px;
+      max-width: 95vw;
+      background: var(--s1);
+      border-left: 1px solid var(--border);
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform .28s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .ai-panel.open {
+      transform: translateX(0)
+    }
+
+    .ai-head {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0
+    }
+
+    .ai-head-title {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-family: var(--fh);
+      font-size: .95rem;
+      font-weight: 600
+    }
+
+    .ai-head-logo {
+      width: 18px;
+      height: 18px;
+      opacity: .95;
+    }
+
+    .ai-head-title svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent2)
+    }
+
+    .ai-close {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all .15s
+    }
+
+    .ai-close:hover {
+      color: var(--text);
+      border-color: var(--border2)
+    }
+
+    .ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem
+    }
+
+    .ai-messages::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .ai-messages::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px
+    }
+
+    .ai-msg {
+      max-width: 88%;
+      padding: .7rem .9rem;
+      border-radius: 12px;
+      font-size: .84rem;
+      line-height: 1.65;
+      animation: fadeUp .2s ease
+    }
+
+    .ai-msg.user {
+      background: var(--s3);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px
+    }
+
+    .ai-msg.bot {
+      background: linear-gradient(135deg, #0b1a31, #091425);
+      border: 1px solid #26476f;
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px
+    }
+
+    .ai-msg.bot .msg-label {
+      font-size: .65rem;
+      color: var(--accent2);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: .3rem;
+      display: block
+    }
+
+    .msg-label.with-icon {
+      display: inline-flex !important;
+      align-items: center;
+      gap: .35rem;
+    }
+
+    .msg-label.with-icon img {
+      width: 13px;
+      height: 13px;
+      opacity: .95;
+    }
+
+    .ai-msg.thinking {
+      opacity: .6
+    }
+
+    .ai-typing {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: .5rem
+    }
+
+    .ai-typing span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: dot .9s ease-in-out infinite
+    }
+
+    .ai-typing span:nth-child(2) {
+      animation-delay: .2s
+    }
+
+    .ai-typing span:nth-child(3) {
+      animation-delay: .4s
+    }
+
+    @keyframes dot {
+
+      0%,
+      80%,
+      100% {
+        transform: scale(.8);
+        opacity: .4
+      }
+
+      40% {
+        transform: scale(1.1);
+        opacity: 1
+      }
+    }
+
+    .ai-suggestions {
+      padding: .5rem 1rem;
+      display: flex;
+      gap: .4rem;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0
+    }
+
+    .sugg-btn {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--fb);
+      font-size: .7rem;
+      padding: .25rem .6rem;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap
+    }
+
+    .sugg-btn:hover {
+      color: var(--text);
+      border-color: var(--border2)
+    }
+
+    .ai-input-row {
+      padding: .85rem 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: .5rem;
+      flex-shrink: 0
+    }
+
+    .ai-in {
+      flex: 1;
+      background: var(--s2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--fb);
+      font-size: .84rem;
+      padding: .55rem .85rem;
+      border-radius: 9px;
+      outline: none;
+      resize: none;
+      max-height: 100px;
+      line-height: 1.5
+    }
+
+    .ai-in:focus {
+      border-color: var(--accent2)
+    }
+
+    .ai-in::placeholder {
+      color: var(--muted2)
+    }
+
+    .ai-send {
+      background: var(--accent2);
+      color: #fff;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all .15s;
+      align-self: flex-end
+    }
+
+    .ai-send:hover {
+      background: #5ca9ff
+    }
+
+    .ai-send svg {
+      width: 16px;
+      height: 16px
+    }
+
+    .ai-ctx-bar {
+      padding: .4rem 1rem;
+      font-size: .72rem;
+      color: var(--accent);
+      background: rgba(96, 165, 250, .07);
+      border-top: 1px solid rgba(96, 165, 250, .15);
+      flex-shrink: 0;
+      display: none
+    }
+
+    .ai-ctx-bar.show {
+      display: block
+    }
+
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      font-family: var(--fb);
+      font-size: .8rem;
+      padding: .55rem 1.15rem;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+      z-index: 200;
+      white-space: nowrap
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0)
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        max-width: 860px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        flex-wrap: wrap;
+        gap: .75rem;
+        justify-content: center;
+        padding: .8rem 1rem;
+      }
+
+      .nav-tabs {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .nav-right {
+        margin-left: auto;
+      }
+
+      .container {
+        padding: 1.2rem .9rem 5rem;
+      }
+
+      .floating-assistant-tag {
+        top: .85rem;
+        right: 1rem;
+        font-size: .67rem;
+        padding: .3rem .56rem;
+      }
+
+      .ai-panel {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .bg-layer.clapboard {
+        background-size: min(92vw, 720px);
+        opacity: .28;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand-logo-img {
+        width: 30px;
+        max-width: 30px;
+      }
+
+      .brand-text {
+        font-size: .82rem;
+      }
+
+      .count-badge {
+        display: none;
+      }
+
+      .ai-toggle-btn {
+        font-size: .72rem;
+        padding: .32rem .66rem;
+      }
+
+      .input-block {
+        padding: 1.05rem;
+      }
+
+      .floating-assistant-tag {
+        position: static;
+        width: 100%;
+        justify-content: center;
+        margin: 0 0 .75rem 0;
+      }
+
+      .idea-title-in {
+        font-size: 1.2rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .floating-assistant-tag {
+        animation: none;
+      }
+
+      .bg-layer {
+        transition: none;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cinematic-bg" aria-hidden="true">
+    <div class="bg-layer glow" data-depth="8"></div>
+    <div class="bg-layer clapboard" data-depth="20"></div>
+    <div class="bg-layer grain" data-depth="5"></div>
+  </div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">
+      <img class="brand-logo-img" src="idea vault logo.png" alt="Idea Vault logo" />
+      <span class="brand-text">IDEA VAULT</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-page="text">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="2" y="2" width="12" height="12" rx="2" />
+          <path d="M5 6h6M5 9h4" />
+        </svg>
+        Text Ideas
+      </button>
+      <button class="nav-tab" data-page="voice">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="5" y="1" width="6" height="9" rx="3" />
+          <path d="M2 8s0 5 6 5 6-5 6-5M8 13v2" />
+        </svg>
+        Voice Notes
+      </button>
+    </div>
+    <div class="nav-right">
+      <span class="count-badge"><span id="total-count">0</span> saved</span>
+      <button class="ai-toggle-btn" id="ai-toggle">
+        <img src="assets/ai-assistant-logo.svg" alt="" width="14" height="14" />
+        AI Assistant
+      </button>
+    </div>
+  </nav>
+
+  <!-- TEXT PAGE -->
+  <div class="page active" id="page-text">
+    <div class="container">
+      <button class="floating-assistant-tag" id="write-help-btn" type="button">
+        <img src="assets/ai-assistant-logo.svg" alt="" />
+        May i help to write
+      </button>
+      <div class="input-block">
+        <input class="idea-title-in" id="t-title" type="text" placeholder="Give your idea a title..." maxlength="80" />
+        <div class="divider"></div>
+        <textarea class="idea-body-in" id="t-body" rows="5"
+          placeholder="Write your idea, story, poem, or thought... (Ctrl+Enter to save)"></textarea>
+        <div class="input-actions">
+          <div class="tag-pick">
+            <span class="tp-label">Tag:</span>
+            <div class="tags-row" id="tag-row">
+              <button class="tpill on" data-t="Idea">idea</button>
+              <button class="tpill" data-t="Story">story</button>
+              <button class="tpill" data-t="Poem">poem</button>
+              <button class="tpill" data-t="Thought">thought</button>
+            </div>
+          </div>
+          <button class="save-btn" id="t-save">
+            Save
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M2 7h10M8 3l4 4-4 4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title">Saved Ideas</span>
+        <div class="filters" id="t-filters">
+          <button class="fpill on" data-f="all">all</button>
+          <button class="fpill" data-f="idea">idea</button>
+          <button class="fpill" data-f="story">story</button>
+          <button class="fpill" data-f="poem">poem</button>
+          <button class="fpill" data-f="thought">thought</button>
+        </div>
+      </div>
+      <div class="cards-list" id="t-list"></div>
+    </div>
+  </div>
+
+  <!-- VOICE PAGE -->
+  <div class="page" id="page-voice">
+    <div class="container">
+      <div class="voice-hero">
+        <h2>Voice Notes</h2>
+        <p>Capture ideas by speaking — record, save & replay anytime</p>
+      </div>
+
+      <div class="recorder-card">
+        <!-- visualizer bars -->
+        <div class="rec-visualizer" id="visualizer">
+          <div class="viz-bar" style="height:8px"></div>
+          <div class="viz-bar" style="height:14px"></div>
+          <div class="viz-bar" style="height:6px"></div>
+          <div class="viz-bar" style="height:18px"></div>
+          <div class="viz-bar" style="height:10px"></div>
+          <div class="viz-bar" style="height:22px"></div>
+          <div class="viz-bar" style="height:8px"></div>
+          <div class="viz-bar" style="height:16px"></div>
+          <div class="viz-bar" style="height:12px"></div>
+          <div class="viz-bar" style="height:20px"></div>
+          <div class="viz-bar" style="height:6px"></div>
+          <div class="viz-bar" style="height:14px"></div>
+          <div class="viz-bar" style="height:10px"></div>
+          <div class="viz-bar" style="height:18px"></div>
+          <div class="viz-bar" style="height:8px"></div>
+          <div class="viz-bar" style="height:12px"></div>
+          <div class="viz-bar" style="height:22px"></div>
+          <div class="viz-bar" style="height:7px"></div>
+          <div class="viz-bar" style="height:15px"></div>
+          <div class="viz-bar" style="height:10px"></div>
+        </div>
+
+        <div class="rec-time" id="rec-time">00:00</div>
+
+        <div class="rec-controls">
+          <button class="rec-btn stop" id="stop-btn" disabled title="Stop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          <button class="rec-btn start" id="start-btn" title="Record">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="4" width="6" height="10" rx="3" />
+              <path d="M6.5 11.5a5.5 5.5 0 0 0 11 0" />
+              <path d="M12 17v3" />
+              <path d="M9.5 20h5" />
+            </svg>
+          </button>
+        </div>
+
+        <input class="rec-title-in" id="v-title" type="text" placeholder="Name this recording..." maxlength="60" />
+        <button class="save-voice-btn" id="v-save">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 7h10M8 3l4 4-4 4" />
+          </svg>
+          Save Voice Note
+        </button>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title">Voice Notes</span>
+      </div>
+      <div class="cards-list" id="v-list"></div>
+    </div>
+  </div>
+
+  <!-- AI PANEL -->
+  <div class="ai-overlay" id="ai-overlay"></div>
+  <div class="ai-panel" id="ai-panel">
+    <div class="ai-head">
+      <div class="ai-head-title">
+        <img class="ai-head-logo" src="assets/ai-assistant-logo.svg" alt="" />
+        AI Writing Assistant
+      </div>
+      <button class="ai-close" id="ai-close">✕</button>
+    </div>
+    <div class="ai-ctx-bar" id="ai-ctx-bar"></div>
+    <div class="ai-messages" id="ai-msgs">
+      <div class="ai-msg bot">
+        <span class="msg-label with-icon"><img src="assets/ai-assistant-logo.svg" alt="" />Assistant</span>
+        Hi! I'm your writing assistant. I can help you develop ideas, write stories, improve poems, suggest titles, or
+        just brainstorm. What are you working on?
+      </div>
+    </div>
+    <div class="ai-suggestions" id="ai-suggs">
+      <button class="sugg-btn" data-s="Give me a story idea">Story idea</button>
+      <button class="sugg-btn" data-s="Help me write a poem">Write a poem</button>
+      <button class="sugg-btn" data-s="Suggest 5 creative titles">Suggest titles</button>
+      <button class="sugg-btn" data-s="Improve my writing style">Improve style</button>
+    </div>
+    <div class="ai-input-row">
+      <textarea class="ai-in" id="ai-input" placeholder="Ask anything about your writing..." rows="1"></textarea>
+      <button class="ai-send" id="ai-send">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 8H2M9 3l5 5-5 5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
